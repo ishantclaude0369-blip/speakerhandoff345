@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakerHandoff — Interactive App Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Material 3 darkColorScheme() tokens matching MainActivity.kt */
+    .m3-dark {
+      --m3-bg: #141218;
+      --m3-surface: #141218;
+      --m3-surface-container: #211F26;
+      --m3-surface-container-high: #2B2930;
+      --m3-surface-variant: #49454F;
+      --m3-on-surface: #E6E0E9;
+      --m3-on-surface-variant: #CAC4D0;
+      --m3-primary: #D0BCFF;
+      --m3-on-primary: #381E72;
+      --m3-primary-container: #4F378B;
+      --m3-on-primary-container: #EADDFF;
+      --m3-secondary-container: #4A4458;
+      --m3-on-secondary-container: #E8DEF8;
+      --m3-error-container: #93000A;
+      --m3-on-error-container: #FFDAD6;
+      --m3-outline: #938F99;
+    }
+
+    /* Hide scrollbar inside phone viewport while keeping scrollability */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(202, 196, 208, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* Material 3 Switch animation */
+    .m3-switch-track {
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .m3-switch-thumb {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), width 150ms ease, height 150ms ease, background-color 180ms ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 py-6 lg:py-8">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-xl font-bold tracking-tight">SpeakerHandoff — Interactive UI Preview</h1>
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            Jetpack Compose · Material 3 Dark
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Faithful interactive simulation of <code class="font-mono text-[var(--code-foreground)]">SpeakerHandoffScreen.kt</code> and <code class="font-mono text-[var(--code-foreground)]">SpeakerHandoffViewModel.kt</code>
+        </p>
+      </div>
+      <button id="btn-reset" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
+        Reset Demo State
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Phone Frame Preview -->
+      <div class="lg:col-span-7 flex justify-center">
+        <div class="w-full max-w-[390px] rounded-[42px] p-3 bg-[#0c0b10] shadow-2xl border-[3px] border-[#2e2b36]">
+          <!-- Inner Android Screen -->
+          <div class="m3-dark rounded-[32px] overflow-hidden flex flex-col h-[760px]" style="background-color: var(--m3-bg); color: var(--m3-on-surface); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;">
+            
+            <!-- Android Status Bar -->
+            <div class="flex items-center justify-between px-6 pt-3 pb-1.5 text-xs font-medium select-none" style="color: var(--m3-on-surface);">
+              <span>22:00</span>
+              <div class="w-20 h-4 rounded-full bg-black/70 mx-auto"></div>
+              <div class="flex items-center gap-1.5">
+                <!-- Bluetooth status indicator -->
+                <svg id="sb-bt-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M17.71 7.71 12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>
+                </svg>
+                <span>5G</span>
+                <span>88%</span>
+              </div>
+            </div>
+
+            <!-- Material 3 TopAppBar -->
+            <header class="flex items-center justify-between px-4 py-2.5 shrink-0" style="background-color: var(--m3-surface);">
+              <div class="min-w-0">
+                <div class="text-[20px] font-bold leading-tight truncate">SpeakerHandoff</div>
+                <div class="text-[11px] leading-tight truncate mt-0.5" style="color: var(--m3-on-surface-variant);">
+                  Quick Bluetooth Switch &amp; Friend Handoff
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="app-refresh" title="Refresh" class="p-2 rounded-full hover:bg-white/10 transition cursor-pointer" style="color: var(--m3-on-surface-variant);">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                  </svg>
+                </button>
+                <button id="app-settings" title="Bluetooth Settings" class="p-2 rounded-full hover:bg-white/10 transition cursor-pointer" style="color: var(--m3-on-surface-variant);">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                  </svg>
+                </button>
+              </div>
+            </header>
+
+            <!-- Scrollable LazyColumn Content -->
+            <main class="phone-scroll flex-1 overflow-y-auto px-4 py-3 space-y-3">
+              
+              <!-- Permission / Bluetooth BannerSlot -->
+              <div id="banner-slot"></div>
+
+              <!-- StatusCard -->
+              <div class="rounded-[14px] p-3.5 flex items-center gap-2.5" style="background-color: var(--m3-secondary-container); color: var(--m3-on-secondary-container);">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M14.24 12.01 16 13.77c.64-.55 1-1.34 1-2.21 0-.86-.36-1.65-1-2.2l-1.76 1.76c.28.25.46.61.46 1.01 0 .39-.18.75-.46.88zm2.47-4.54-1.41 1.41C16.05 9.65 16.5 10.77 16.5 12s-.45 2.35-1.2 3.12l1.41 1.41C17.8 15.38 18.5 13.78 18.5 12s-.7-3.38-1.79-4.53zM12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l4.29-4.29-1.42-1.42L13 18.17v-3.76l1.88 1.88 1.41-1.41L13 11.59V5.83l1.88 1.88 1.41-1.41L12 2z"/>
+                </svg>
+                <p id="status-message" class="text-[13px] leading-snug"></p>
+              </div>
+
+              <!-- ActiveSpeakerAndHostCard -->
+              <div class="rounded-[18px] p-4 space-y-3" style="background-color: var(--m3-primary-container); color: var(--m3-on-primary-container);">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 2H7c-1.1 0-2 .9-2 2v16c0 1.1.9 1.99 2 1.99L17 22c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-5 2c1.1 0 2 .9 2 2s-.9 2-2 2a2 2 0 1 1 0-4zm0 16c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                  </svg>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[12px] font-medium opacity-80">Abhi Connected Speaker</div>
+                    <div id="connected-speaker-name" class="text-[16px] font-bold truncate">Koi speaker connected nahi hai</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[15px] font-semibold">Share Speaker (Host Mode)</div>
+                    <div class="text-[12px] opacity-80 leading-snug">
+                      On karne par dost aapka speaker 1-tap me take over kar sakte hain
+                    </div>
+                  </div>
+                  <button id="host-switch" role="switch" aria-checked="false" class="m3-switch-track relative inline-flex items-center w-[52px] h-[32px] rounded-full border-2 shrink-0 cursor-pointer" style="background-color: #36343B; border-color: var(--m3-outline);">
+                    <span id="host-switch-thumb" class="m3-switch-thumb inline-block w-4 h-4 rounded-full translate-x-1.5" style="background-color: var(--m3-outline);"></span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Friend Handoff Header -->
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <div class="min-w-0 flex-1">
+                  <h2 class="text-[15px] font-bold leading-tight">Friend Handoff (Guaranteed Switch)</h2>
+                  <p class="text-[12px] leading-snug mt-0.5" style="color: var(--m3-on-surface-variant);">
+                    Agar dost ke phone me bhi ye app Host Mode par hai
+                  </p>
+                </div>
+                <button id="btn-find-friends" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium transition hover:brightness-110 cursor-pointer" style="background-color: var(--m3-secondary-container); color: var(--m3-on-secondary-container);">
+                  <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M14.24 12.01 16 13.77c.64-.55 1-1.34 1-2.21 0-.86-.36-1.65-1-2.2l-1.76 1.76c.28.25.46.61.46 1.01 0 .39-.18.75-.46.88zm2.47-4.54-1.41 1.41C16.05 9.65 16.5 10.77 16.5 12s-.45 2.35-1.2 3.12l1.41 1.41C17.8 15.38 18.5 13.78 18.5 12s-.7-3.38-1.79-4.53zM7 9H3v6h4l5 5V4L7 9z"/>
+                  </svg>
+                  <span id="btn-find-friends-label">Find Friends</span>
+                </button>
+              </div>
+
+              <!-- Nearby Hosts List -->
+              <div id="nearby-hosts-list" class="space-y-2.5"></div>
+
+              <!-- Speakers by Name Header -->
+              <div class="flex items-center justify-between gap-2 pt-2">
+                <div class="min-w-0 flex-1">
+                  <h2 class="text-[15px] font-bold leading-tight">Speakers by Name (Direct Connect)</h2>
+                  <p class="text-[12px] leading-snug mt-0.5" style="color: var(--m3-on-surface-variant);">
+                    Note: Single-device speakers bina disconnect hue switch block kar sakte hain
+                  </p>
+                </div>
+                <button id="btn-scan-speakers" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium transition hover:brightness-110 cursor-pointer" style="background-color: var(--m3-secondary-container); color: var(--m3-on-secondary-container);">
+                  <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 10l5 5 5-5z" opacity="0"/>
+                    <path d="M17.71 7.71 12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29z"/>
+                  </svg>
+                  <span id="btn-scan-speakers-label">Scan Speakers</span>
+                </button>
+              </div>
+
+              <!-- Search Input (OutlinedTextField) -->
+              <div class="relative">
+                <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--m3-on-surface-variant);" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+                <input
+                  id="search-input"
+                  type="text"
+                  placeholder="Speaker ka naam type karein (e.g. JBL, boAt)..."
+                  class="w-full pl-11 pr-4 py-3 text-[14px] rounded-[14px] bg-transparent outline-none border transition focus:border-[#D0BCFF]"
+                  style="border-color: var(--m3-outline); color: var(--m3-on-surface);"
+                />
+              </div>
+
+              <!-- Devices List -->
+              <div id="devices-list" class="space-y-2.5 pb-3"></div>
+            </main>
+
+            <!-- Android Gesture Pill -->
+            <div class="py-2 flex justify-center shrink-0" style="background-color: var(--m3-bg);">
+              <div class="w-28 h-1 rounded-full bg-white/30"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: State Simulator & Architecture Inspector -->
+      <div class="lg:col-span-5 space-y-4">
+        <!-- Scenario Presets -->
+        <div class="rounded-xl p-4 bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="text-sm font-semibold">Preview Scenarios</div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Switch states below or interact directly inside the phone screen on the left.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-preset="ready" class="preset-btn text-left px-3 py-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-xs transition cursor-pointer">
+              <div class="font-semibold">1. Default Ready</div>
+              <div class="text-[var(--muted-foreground)]">Paired speakers listed</div>
+            </button>
+            <button data-preset="friend" class="preset-btn text-left px-3 py-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-xs transition cursor-pointer">
+              <div class="font-semibold">2. Friend Hosting</div>
+              <div class="text-[var(--muted-foreground)]">1-tap BLE Take Over</div>
+            </button>
+            <button data-preset="hosting" class="preset-btn text-left px-3 py-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-xs transition cursor-pointer">
+              <div class="font-semibold">3. Host Mode ON</div>
+              <div class="text-[var(--muted-foreground)]">Sharing JBL Flip 6</div>
+            </button>
+            <button data-preset="permissions" class="preset-btn text-left px-3 py-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-xs transition cursor-pointer">
+              <div class="font-semibold">4. No Permissions</div>
+              <div class="text-[var(--muted-foreground)]">Error banner shown</div>
+            </button>
+            <button data-preset="bt_off" class="preset-btn text-left px-3 py-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-xs transition cursor-pointer">
+              <div class="font-semibold">5. Bluetooth Off</div>
+              <div class="text-[var(--muted-foreground)]">Enable BT banner</div>
+            </button>
+            <button data-preset="empty" class="preset-btn text-left px-3 py-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] text-xs transition cursor-pointer">
+              <div class="font-semibold">6. Empty State</div>
+              <div class="text-[var(--muted-foreground)]">No hosts or devices</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live State Toggles -->
+        <div class="rounded-xl p-4 bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="text-sm font-semibold">Live ViewModel Flags</div>
+          <div class="space-y-2 text-xs">
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span>permissionsGranted</span>
+              <input id="ctrl-perms" type="checkbox" class="accent-[var(--primary)] w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span>isBluetoothEnabled</span>
+              <input id="ctrl-bt" type="checkbox" class="accent-[var(--primary)] w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span>Simulate single-device busy block</span>
+              <input id="ctrl-busy" type="checkbox" class="accent-[var(--primary)] w-4 h-4" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Screen Breakdown -->
+        <div class="rounded-xl p-4 bg-[var(--card)] border border-[var(--border)] space-y-2.5 text-xs">
+          <div class="text-sm font-semibold">Implemented Flows</div>
+          <ul class="space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Direct Connect:</strong> Tap <em>Connect</em> on any speaker card to simulate A2DP connection (or toggle busy mode to preview the OS fallback behavior).</li>
+            <li><strong class="text-[var(--foreground)]">Friend Handoff:</strong> Tap <em>Find Friends</em> (or select Preset 2) to discover nearby BLE hosts, then tap <em>Take Over</em> to trigger the release-and-connect sequence.</li>
+            <li><strong class="text-[var(--foreground)]">Host Mode:</strong> Connect a speaker first, then toggle <em>Share Speaker (Host Mode)</em> ON to advertise your speaker over BLE.</li>
+            <li><strong class="text-[var(--foreground)]">Live Search:</strong> Filter speakers by name (e.g. <code class="font-mono">JBL</code>, <code class="font-mono">boAt</code>, <code class="font-mono">Sony</code>) or MAC address.</li>
+          </ul>
+        </div>
+
+        <!-- Event Log -->
+        <div class="rounded-xl p-4 bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold">Simulated Event Log</span>
+            <span class="text-xs text-[var(--muted-foreground)]">Live</span>
+          </div>
+          <div id="event-log" class="font-mono text-xs space-y-1 max-h-40 overflow-y-auto text-[var(--muted-foreground)]"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_DEVICES = [
+      { name: "JBL Flip 6", address: "04:FE:A1:22:91:0B", isPaired: true, isConnected: false, isAudioDevice: true },
+      { name: "boAt Stone 1200", address: "41:42:9E:7A:10:C4", isPaired: true, isConnected: false, isAudioDevice: true },
+      { name: "Sony SRS-XB13", address: "70:26:05:D4:88:1F", isPaired: false, isConnected: false, isAudioDevice: true },
+      { name: "Marshall Emberton II", address: "B8:D5:0B:3C:44:72", isPaired: false, isConnected: false, isAudioDevice: true },
+      { name: "Mi Smart Band 8", address: "E2:11:9A:02:5E:30", isPaired: true, isConnected: false, isAudioDevice: false }
+    ];
+
+    const SAMPLE_HOSTS = [
+      { hostAddress: "AA:11:22:33:44:55", hostName: "Aarav's Pixel", speakerName: "boAt Stone 1200", speakerAddress: "41:42:9E:7A:10:C4", rssi: -54 },
+      { hostAddress: "BB:66:77:88:99:00", hostName: "Riya's Galaxy", speakerName: "JBL Flip 6", speakerAddress: "04:FE:A1:22:91:0B", rssi: -67 }
+    ];
+
+    let state = {
+      permissionsGranted: true,
+      isBluetoothEnabled: true,
+      isHosting: false,
+      isScanningHosts: false,
+      isScanningSpeakers: false,
+      simulateBusyBlock: false,
+      searchQuery: "",
+      statusMessage: "Speaker ka naam select karein ya Friend Handoff se dost ka speaker take over karein.",
+      nearbyHosts: [],
+      devices: structuredClone(INITIAL_DEVICES)
+    };
+
+    const logs = [];
+    function logEvent(msg) {
+      const now = new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      logs.unshift(`[${now}] ${msg}`);
+      if (logs.length > 25) logs.pop();
+      const el = document.getElementById("event-log");
+      el.innerHTML = logs.map(l => `<div class="truncate">${escapeHtml(l)}</div>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getConnectedSpeaker() {
+      return state.devices.find(d => d.isConnected) || null;
+    }
+
+    function render() {
+      // Status bar Bluetooth icon
+      const sbBt = document.getElementById("sb-bt-icon");
+      sbBt.style.opacity = state.isBluetoothEnabled ? "1" : "0.3";
+
+      // Sync right-side controls
+      document.getElementById("ctrl-perms").checked = state.permissionsGranted;
+      document.getElementById("ctrl-bt").checked = state.isBluetoothEnabled;
+      document.getElementById("ctrl-busy").checked = state.simulateBusyBlock;
+
+      // BannerCard
+      const bannerSlot = document.getElementById("banner-slot");
+      if (!state.permissionsGranted) {
+        bannerSlot.innerHTML = `
+          <div class="rounded-[16px] p-4 space-y-2" style="background-color: var(--m3-error-container); color: var(--m3-on-error-container);">
+            <div class="text-[15px] font-bold">Bluetooth Permissions Zaroori Hain</div>
+            <div class="text-[13px] leading-snug">Speakers scan aur connect karne ke liye Bluetooth permissions allow karein.</div>
+            <button id="banner-action-btn" class="mt-1 px-4 py-2 rounded-full text-[13px] font-medium cursor-pointer transition hover:brightness-110" style="background-color: var(--m3-primary); color: var(--m3-on-primary);">
+              Grant Permissions
+            </button>
+          </div>
+        `;
+        document.getElementById("banner-action-btn").onclick = () => {
+          state.permissionsGranted = true;
+          state.statusMessage = "Permissions granted! Paired speakers load ho gaye.";
+          logEvent("onPermissionsUpdated(true)");
+          render();
+        };
+      } else if (!state.isBluetoothEnabled) {
+        bannerSlot.innerHTML = `
+          <div class="rounded-[16px] p-4 space-y-2" style="background-color: var(--m3-error-container); color: var(--m3-on-error-container);">
+            <div class="text-[15px] font-bold">Bluetooth Band Hai</div>
+            <div class="text-[13px] leading-snug">Speaker connect ya handoff karne ke liye Bluetooth ON karein.</div>
+            <button id="banner-action-btn" class="mt-1 px-4 py-2 rounded-full text-[13px] font-medium cursor-pointer transition hover:brightness-110" style="background-color: var(--m3-primary); color: var(--m3-on-primary);">
+              Turn On Bluetooth
+            </button>
+          </div>
+        `;
+        document.getElementById("banner-action-btn").onclick = () => {
+          state.isBluetoothEnabled = true;
+          state.statusMessage = "Bluetooth ON ho gaya hai.";
+          logEvent("ACTION_REQUEST_ENABLE -> enabled");
+          render();
+        };
+      } else {
+        bannerSlot.innerHTML = "";
+      }
+
+      // StatusMessage
+      document.getElementById("status-message").textContent = state.statusMessage;
+
+      // Connected Speaker & Host Switch
+      const connected = getConnectedSpeaker();
+      document.getElementById("connected-speaker-name").textContent = connected ? connected.name : "Koi speaker connected nahi hai";
+
+      const sw = document.getElementById("host-switch");
+      const thumb = document.getElementById("host-switch-thumb");
+      sw.setAttribute("aria-checked", String(state.isHosting));
+      if (state.isHosting) {
+        sw.style.backgroundColor = "var(--m3-primary)";
+        sw.style.borderColor = "var(--m3-primary)";
+        thumb.style.backgroundColor = "var(--m3-on-primary)";
+        thumb.style.width = "24px";
+        thumb.style.height = "24px";
+        thumb.style.transform = "translateX(22px)";
+      } else {
+        sw.style.backgroundColor = "#36343B";
+        sw.style.borderColor = "var(--m3-outline)";
+        thumb.style.backgroundColor = "var(--m3-outline)";
+        thumb.style.width = "16px";
+        thumb.style.height = "16px";
+        thumb.style.transform = "translateX(6px)";
+      }
+
+      // Scan button labels
+      document.getElementById("btn-find-friends-label").textContent = state.isScanningHosts ? "Scanning..." : "Find Friends";
+      document.getElementById("btn-scan-speakers-label").textContent = state.isScanningSpeakers ? "Scanning..." : "Scan Speakers";
+
+      // Nearby Hosts
+      const hostsContainer = document.getElementById("nearby-hosts-list");
+      if (state.nearbyHosts.length === 0) {
+        hostsContainer.innerHTML = `
+          <div class="rounded-[14px] p-3.5 text-[12px] leading-snug" style="background-color: rgba(73, 69, 79, 0.5); color: var(--m3-on-surface-variant);">
+            Abhi koi dost Host Mode me nahi mila. Dost ke phone me 'Share Speaker' ON karein aur 'Find Friends' dabayein.
+          </div>
+        `;
+      } else {
+        hostsContainer.innerHTML = state.nearbyHosts.map((host, idx) => `
+          <div class="rounded-[16px] p-3.5 flex items-center justify-between gap-2" style="background-color: var(--m3-surface-container-high);">
+            <div class="min-w-0 flex-1">
+              <div class="text-[15px] font-bold truncate">${escapeHtml(host.speakerName)}</div>
+              <div class="text-[12px] truncate" style="color: var(--m3-on-surface-variant);">
+                Playing on: ${escapeHtml(host.hostName)} (${host.rssi} dBm)
+              </div>
+            </div>
+            <button data-takeover="${idx}" class="takeover-btn shrink-0 inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-[13px] font-medium cursor-pointer transition hover:brightness-110" style="background-color: var(--m3-primary); color: var(--m3-on-primary);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+              </svg>
+              <span>Take Over</span>
+            </button>
+          </div>
+        `).join("");
+
+        hostsContainer.querySelectorAll(".takeover-btn").forEach(btn => {
+          btn.onclick = () => {
+            const host = state.nearbyHosts[Number(btn.dataset.takeover)];
+            takeOverFromFriend(host);
+          };
+        });
+      }
+
+      // Filtered Devices
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = q
+        ? state.devices.filter(d => d.name.toLowerCase().includes(q) || d.address.toLowerCase().includes(q))
+        : state.devices;
+
+      const devicesContainer = document.getElementById("devices-list");
+      if (filtered.length === 0) {
+        devicesContainer.innerHTML = `
+          <div class="rounded-[14px] p-3.5 text-[12px] leading-snug" style="background-color: rgba(73, 69, 79, 0.5); color: var(--m3-on-surface-variant);">
+            Koi speaker list me nahi mila. 'Scan Speakers' dabayein ya speaker ko Bluetooth settings me check karein.
+          </div>
+        `;
+      } else {
+        devicesContainer.innerHTML = filtered.map(device => {
+          const tag = (device.isConnected ? "Connected" : device.isPaired ? "Paired" : "Nearby") + (device.isAudioDevice ? " • Audio" : "");
+          const iconSvg = device.isAudioDevice
+            ? `<path d="M17 2H7c-1.1 0-2 .9-2 2v16c0 1.1.9 1.99 2 1.99L17 22c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-5 2c1.1 0 2 .9 2 2s-.9 2-2 2a2 2 0 1 1 0-4zm0 16c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>`
+            : `<path d="M17.71 7.71 12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>`;
+
+          const actionBtn = device.isConnected
+            ? `<button data-connect="${escapeHtml(device.address)}" class="connect-btn shrink-0 px-3.5 py-2 rounded-full text-[13px] font-medium border cursor-pointer transition hover:bg-white/5" style="border-color: var(--m3-outline); color: var(--m3-primary);">Connected</button>`
+            : `<button data-connect="${escapeHtml(device.address)}" class="connect-btn shrink-0 px-3.5 py-2 rounded-full text-[13px] font-medium cursor-pointer transition hover:brightness-110" style="background-color: var(--m3-secondary-container); color: var(--m3-on-secondary-container);">Connect</button>`;
+
+          return `
+            <div class="rounded-[14px] p-3.5 flex items-center justify-between gap-2" style="background-color: var(--m3-surface-container-high);">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <svg class="w-6 h-6 shrink-0" style="color: ${device.isConnected ? 'var(--m3-primary)' : 'var(--m3-on-surface-variant)'};" viewBox="0 0 24 24" fill="currentColor">
+                  ${iconSvg}
+                </svg>
+                <div class="min-w-0">
+                  <div class="text-[15px] font-semibold truncate">${escapeHtml(device.name)}</div>
+                  <div class="text-[12px] truncate" style="color: var(--m3-on-surface-variant);">${escapeHtml(tag)}</div>
+                </div>
+              </div>
+              ${actionBtn}
+            </div>
+          `;
+        }).join("");
+
+        devicesContainer.querySelectorAll(".connect-btn").forEach(btn => {
+          btn.onclick = () => connectToSpeaker(btn.dataset.connect);
+        });
+      }
+    }
+
+    function connectToSpeaker(address) {
+      if (!state.permissionsGranted || !state.isBluetoothEnabled) {
+        state.statusMessage = "Connect karne ke liye Bluetooth aur permissions check karein.";
+        logEvent("connectToSpeaker blocked (BT/perms off)");
+        render();
+        return;
+      }
+      const target = state.devices.find(d => d.address === address);
+      if (!target) return;
+
+      if (state.simulateBusyBlock && !target.isConnected) {
+        state.statusMessage = `${target.name} abhi kisi aur phone se busy ho sakta hai — Bluetooth Settings khol kar connect karein.`;
+        logEvent(`TakeoverResult.OsRestrictedFallback(${target.name})`);
+        render();
+        return;
+      }
+
+      if (!target.isPaired) {
+        target.isPaired = true;
+        state.statusMessage = `${target.name} ke saath pairing popup accept karein...`;
+        logEvent(`TakeoverResult.PairingStarted(${target.name})`);
+        render();
+        setTimeout(() => {
+          state.devices.forEach(d => { d.isConnected = d.address === address; });
+          state.statusMessage = `${target.name} se connect ho gaya! Ab aap music play kar sakte hain.`;
+          logEvent(`TakeoverResult.Connected(${target.name})`);
+          render();
+        }, 650);
+        return;
+      }
+
+      state.devices.forEach(d => { d.isConnected = d.address === address; });
+      state.statusMessage = `${target.name} se connect ho gaya! Ab aap music play kar sakte hain.`;
+      logEvent(`TakeoverResult.Connected(${target.name})`);
+      render();
+    }
+
+    function takeOverFromFriend(host) {
+      state.isScanningHosts = false;
+      state.statusMessage = `${host.hostName} ko handoff request bheji gayi...`;
+      logEvent(`requestTakeoverFromHost(${host.hostName})`);
+      render();
+
+      setTimeout(() => {
+        state.statusMessage = `Dost ne ${host.speakerName} release kar diya! Ab connect ho raha hai...`;
+        logEvent(`onRemoteHostReleasedSpeaker(${host.speakerName})`);
+        render();
+
+        setTimeout(() => {
+          let found = state.devices.find(d => d.address === host.speakerAddress);
+          if (!found) {
+            found = { name: host.speakerName, address: host.speakerAddress, isPaired: true, isConnected: false, isAudioDevice: true };
+            state.devices.unshift(found);
+          }
+          state.devices.forEach(d => { d.isConnected = d.address === host.speakerAddress; });
+          state.nearbyHosts = state.nearbyHosts.filter(h => h.hostAddress !== host.hostAddress);
+          state.statusMessage = `${host.speakerName} se connect ho gaya! Ab aap music play kar sakte hain.`;
+          logEvent(`Connected after friend handoff -> ${host.speakerName}`);
+          render();
+        }, 700);
+      }, 650);
+    }
+
+    // UI event handlers
+    document.getElementById("host-switch").onclick = () => {
+      const next = !state.isHosting;
+      if (next && !getConnectedSpeaker()) {
+        state.statusMessage = "Host Mode ON karne se pehle kisi Bluetooth speaker se connect karein.";
+        logEvent("toggleHostMode(true) rejected: no connected speaker");
+        render();
+        return;
+      }
+      state.isHosting = next;
+      state.statusMessage = next
+        ? `Host Mode ON: Dost ab '${getConnectedSpeaker().name}' ko 1-tap me take over kar sakte hain.`
+        : "Host Mode band kar diya gaya.";
+      logEvent(`toggleHostMode(${next})`);
+      render();
+    };
+
+    document.getElementById("btn-find-friends").onclick = () => {
+      if (!state.permissionsGranted || !state.isBluetoothEnabled) {
+        state.statusMessage = "Friend Handoff scan start nahi hua — Bluetooth ON karein.";
+        logEvent("scanFriendHosts failed (BT off)");
+        render();
+        return;
+      }
+      state.isScanningHosts = true;
+      state.statusMessage = "Nearby friends jo speaker share kar rahe hain, unhe dhoonda ja raha hai...";
+      logEvent("bleHandoffManager.startScanningHosts()");
+      render();
+      setTimeout(() => {
+        state.isScanningHosts = false;
+        state.nearbyHosts = structuredClone(SAMPLE_HOSTS);
+        state.statusMessage = `${state.nearbyHosts.length} dost Host Mode me mile! 'Take Over' dabakar speaker switch karein.`;
+        logEvent(`Found ${state.nearbyHosts.length} BLE handoff hosts`);
+        render();
+      }, 750);
+    };
+
+    document.getElementById("btn-scan-speakers").onclick = () => {
+      if (!state.permissionsGranted || !state.isBluetoothEnabled) {
+        state.statusMessage = "Bluetooth scan start nahi hua — Bluetooth aur permissions check karein.";
+        logEvent("scanSpeakers failed");
+        render();
+        return;
+      }
+      state.isScanningSpeakers = true;
+      state.statusMessage = "Aas-paas ke Bluetooth speakers scan ho rahe hain...";
+      logEvent("bluetoothController.startDiscovery()");
+      render();
+      setTimeout(() => {
+        state.isScanningSpeakers = false;
+        if (state.devices.length === 0) {
+          state.devices = structuredClone(INITIAL_DEVICES);
+        }
+        state.statusMessage = `${state.devices.length} Bluetooth devices list me update ho gaye.`;
+        logEvent("Discovery finished");
+        render();
+      }, 750);
+    };
+
+    document.getElementById("search-input").oninput = (e) => {
+      state.searchQuery = e.target.value;
+      render();
+    };
+
+    document.getElementById("app-refresh").onclick = () => {
+      logEvent("viewModel.refresh()");
+      state.statusMessage = "Bluetooth devices list refresh ki gayi.";
+      render();
+    };
+
+    document.getElementById("app-settings").onclick = () => {
+      logEvent("openBluetoothSettings() -> Android Settings");
+      state.statusMessage = "System Bluetooth Settings kholne ka intent trigger hua.";
+      render();
+    };
+
+    // Right-side controls
+    document.getElementById("ctrl-perms").onchange = (e) => {
+      state.permissionsGranted = e.target.checked;
+      logEvent(`permissionsGranted = ${state.permissionsGranted}`);
+      render();
+    };
+
+    document.getElementById("ctrl-bt").onchange = (e) => {
+      state.isBluetoothEnabled = e.target.checked;
+      if (!state.isBluetoothEnabled) state.isHosting = false;
+      logEvent(`isBluetoothEnabled = ${state.isBluetoothEnabled}`);
+      render();
+    };
+
+    document.getElementById("ctrl-busy").onchange = (e) => {
+      state.simulateBusyBlock = e.target.checked;
+      logEvent(`simulateBusyBlock = ${state.simulateBusyBlock}`);
+    };
+
+    function applyPreset(name) {
+      state.isScanningHosts = false;
+      state.isScanningSpeakers = false;
+      state.searchQuery = "";
+      document.getElementById("search-input").value = "";
+
+      if (name === "ready") {
+        state.permissionsGranted = true;
+        state.isBluetoothEnabled = true;
+        state.isHosting = false;
+        state.nearbyHosts = [];
+        state.devices = structuredClone(INITIAL_DEVICES);
+        state.statusMessage = "Speaker ka naam select karein ya Friend Handoff se dost ka speaker take over karein.";
+      } else if (name === "friend") {
+        state.permissionsGranted = true;
+        state.isBluetoothEnabled = true;
+        state.isHosting = false;
+        state.nearbyHosts = structuredClone(SAMPLE_HOSTS);
+        state.devices = structuredClone(INITIAL_DEVICES);
+        state.statusMessage = "2 dost Host Mode me mile! 'Take Over' dabakar speaker switch karein.";
+      } else if (name === "hosting") {
+        state.permissionsGranted = true;
+        state.isBluetoothEnabled = true;
+        state.devices = structuredClone(INITIAL_DEVICES);
+        state.devices[0].isConnected = true;
+        state.isHosting = true;
+        state.nearbyHosts = [];
+        state.statusMessage = "Host Mode ON: Dost ab 'JBL Flip 6' ko 1-tap me take over kar sakte hain.";
+      } else if (name === "permissions") {
+        state.permissionsGranted = false;
+        state.isBluetoothEnabled = true;
+        state.isHosting = false;
+        state.nearbyHosts = [];
+        state.devices = [];
+        state.statusMessage = "Bluetooth permissions allow karein.";
+      } else if (name === "bt_off") {
+        state.permissionsGranted = true;
+        state.isBluetoothEnabled = false;
+        state.isHosting = false;
+        state.nearbyHosts = [];
+        state.devices = structuredClone(INITIAL_DEVICES);
+        state.statusMessage = "Bluetooth ON karein.";
+      } else if (name === "empty") {
+        state.permissionsGranted = true;
+        state.isBluetoothEnabled = true;
+        state.isHosting = false;
+        state.nearbyHosts = [];
+        state.devices = [];
+        state.statusMessage = "Scan Speakers dabakar naye devices dhoondein.";
+      }
+      logEvent(`Applied preset: ${name}`);
+      render();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.onclick = () => applyPreset(btn.dataset.preset);
+    });
+
+    document.getElementById("btn-reset").onclick = () => applyPreset("ready");
+
+    logEvent("Preview initialized (Material 3 darkColorScheme)");
+    render();
+  </script>
+</body>
+</html>
